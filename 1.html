@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صياغة - تسجيل عميل جديد</title>
+    
+    <!-- Bootstrap 5 RTL -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts Arabic -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark-gold: #B8860B;
+            --light-gold: #F5E8C8;
+            --dark-bg: #1A1A1A;
+            --dark-card: #2D2D2D;
+            --light-text: #FFFFFF;
+            --lighter-text: #F8F9FA;
+            --muted-text: #E9ECEF;
+            --text-primary: #212529;
+        }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #0c0c0c, #2a2a2a);
+            color: var(--light-text);
+            min-height: 100vh;
+        }
+        
+        .registration-card {
+            background: rgba(45, 45, 45, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        
+        .jeweler-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            background: var(--dark-card);
+            color: var(--lighter-text);
+        }
+        
+        .jeweler-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.2);
+            border-color: var(--gold);
+        }
+        
+        .jeweler-card.selected {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+        
+        .jeweler-card img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        
+        .box-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            background: var(--dark-card);
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            color: var(--lighter-text);
+        }
+        
+        .box-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.2);
+        }
+        
+        .box-card.selected {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+        
+        .box-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), var(--dark-gold));
+        }
+        
+        .box-coming-soon {
+            position: relative;
+            opacity: 0.7;
+        }
+        
+        .box-coming-soon::after {
+            content: 'قريباً';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: var(--gold);
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            z-index: 10;
+        }
+        
+        .warning-box {
+            background: linear-gradient(45deg, #8B0000, #B22222);
+            color: var(--lighter-text);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        
+        .progress-step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--dark-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--lighter-text);
+            border: 2px solid transparent;
+        }
+        
+        .progress-step.active {
+            background: var(--gold);
+            color: var(--text-primary);
+            border-color: var(--dark-gold);
+        }
+        
+        .progress-step.completed {
+            background: var(--dark-gold);
+            color: var(--lighter-text);
+        }
+        
+        .step-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .step-title h3 {
+            color: var(--gold);
+            font-weight: 700;
+            position: relative;
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+        
+        .step-title h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 50%;
+            height: 2px;
+            background: var(--gold);
+        }
+        
+        .step-title p {
+            color: var(--muted-text);
+        }
+        
+        .box-details {
+            text-align: right;
+            margin-top: 15px;
+        }
+        
+        .box-details h6 {
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--gold);
+        }
+        
+        .box-details p {
+            font-size: 0.85rem;
+            color: var(--muted-text);
+            margin-bottom: 5px;
+        }
+        
+        .box-features {
+            font-size: 0.8rem;
+            margin-top: 15px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--lighter-text);
+        }
+        
+        .feature-item i {
+            margin-left: 8px;
+            font-size: 0.7rem;
+            color: var(--gold);
+        }
+        
+        .feature-item:last-child {
+            border-bottom: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--dark-gold), var(--gold));
+            border: none;
+            color: var(--text-primary);
+            font-weight: bold;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(45deg, var(--gold), var(--dark-gold));
+            color: var(--text-primary);
+        }
+        
+        .btn-outline-secondary {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        
+        .btn-outline-secondary:hover {
+            background: var(--gold);
+            color: var(--text-primary);
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, #006400, #008000);
+            border: none;
+        }
+        
+        .form-control {
+            background: var(--dark-card);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: var(--lighter-text);
+        }
+        
+        .form-control:focus {
+            background: var(--dark-card);
+            border-color: var(--gold);
+            color: var(--lighter-text);
+            box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.25);
+        }
+        
+        .form-control::placeholder {
+            color: var(--muted-text);
+        }
+        
+        .form-label {
+            color: var(--lighter-text);
+            font-weight: 600;
+        }
+        
+        .metal-card {
+            background: var(--dark-card);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--lighter-text);
+        }
+        
+        .metal-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-3px);
+        }
+        
+        .metal-card.selected {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+        
+        .carat-card {
+            background: var(--dark-card);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--lighter-text);
+        }
+        
+        .carat-card:hover {
+            border-color: var(--gold);
+        }
+        
+        .carat-card.selected {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+        
+        .gold-icon {
+            color: var(--gold);
+        }
+        
+        .silver-icon {
+            color: #C0C0C0;
+        }
+        
+        .logo-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            color: var(--gold);
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+            letter-spacing: 2px;
+        }
+        
+        .gold-bar {
+            height: 4px;
+            background: linear-gradient(90deg, var(--dark-gold), var(--gold), var(--dark-gold));
+            margin: 10px auto;
+            width: 100px;
+            border-radius: 2px;
+        }
+        
+        .password-strength {
+            height: 5px;
+            border-radius: 5px;
+            margin-top: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .password-weak {
+            background-color: #dc3545;
+            width: 25%;
+        }
+        
+        .password-medium {
+            background-color: #ffc107;
+            width: 50%;
+        }
+        
+        .password-strong {
+            background-color: #198754;
+            width: 100%;
+        }
+        
+        .password-container {
+            position: relative;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--muted-text);
+            cursor: pointer;
+        }
+        
+        .requirements-list {
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        .requirement {
+            display: flex;
+            align-items: center;
+            margin-bottom: 3px;
+        }
+        
+        .requirement i {
+            margin-left: 5px;
+            font-size: 0.7rem;
+        }
+        
+        .requirement.met {
+            color: #198754;
+        }
+        
+        .requirement.unmet {
+            color: #dc3545;
+        }
+        
+        .text-muted {
+            color: var(--muted-text) !important;
+        }
+        
+        .text-light {
+            color: var(--lighter-text) !important;
+        }
+        
+        small.text-muted {
+            color: var(--muted-text) !important;
+        }
+        
+        .card {
+            color: var(--lighter-text);
+        }
+        
+        .card p {
+            color: var(--muted-text);
+        }
+        
+        .card small {
+            color: var(--muted-text);
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            display: none;
+        }
+        
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: var(--gold);
+        }
+    </style>
+</head>
+<body class="bg-dark">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">جاري التحميل...</span>
+        </div>
+    </div>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-10 col-lg-12">
+                <div class="registration-card p-4 p-md-5">
+                    
+                    <!-- Header -->
+                    <div class="text-center mb-5">
+                        <div class="logo-container">
+                            <div class="logo">صياغة</div>
+                            <div class="gold-bar"></div>
+                        </div>
+                        <h1 class="fw-bold text-warning mb-2">نظام إدارة الصناديق الذهبية</h1>
+                        <p class="text-light fs-5">تسجيل عميل جديد - الإعداد الأولي</p>
+                    </div>
+
+                    <!-- Progress Indicator -->
+                    <div class="progress-indicator">
+                        <div class="progress-step active" id="step1">1</div>
+                        <div class="progress-step" id="step2">2</div>
+                        <div class="progress-step" id="step3">3</div>
+                        <div class="progress-step" id="step4">4</div>
+                    </div>
+
+                    <!-- Warning Box -->
+                    <div class="warning-box">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-exclamation-triangle-fill me-3" style="font-size: 1.5rem;"></i>
+                            <div>
+                                <h6 class="mb-1 fw-bold">ملاحظة مهمة</h6>
+                                <p class="mb-0">ستكون هذه الاختيارات هي الأساس في التعامل بين العميل والصائغ. تأكد من اختياراتك فلا يمكن تغييرها لاحقاً إلا عن طريق فريق الدعم.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Registration Form -->
+                    <form id="customerRegistrationForm">
+                        
+                        <!-- Step 1: Personal Information -->
+                        <div class="step-content" id="step1Content">
+                            <div class="step-title">
+                                <h3>المعلومات الشخصية وكلمة المرور</h3>
+                                <p class="text-light">أدخل بياناتك الأساسية وأنشئ كلمة مرور آمنة</p>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">الاسم الأول</label>
+                                    <input type="text" class="form-control form-control-lg" id="firstName" placeholder="أدخل اسمك الأول" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">اسم العائلة</label>
+                                    <input type="text" class="form-control form-control-lg" id="lastName" placeholder="أدخل اسم العائلة" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">رقم الهاتف</label>
+                                    <input type="tel" class="form-control form-control-lg" id="phoneNumber" placeholder="مثال: 0791234567" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">البريد الإلكتروني</label>
+                                    <input type="email" class="form-control form-control-lg" id="emailAddress" placeholder="example@email.com" required>
+                                </div>
+                                
+                                <!-- كلمة المرور -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">كلمة المرور</label>
+                                    <div class="password-container">
+                                        <input type="password" class="form-control form-control-lg" id="password" placeholder="أنشئ كلمة مرور قوية" required>
+                                        <button type="button" class="password-toggle" id="togglePassword">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="password-strength" id="passwordStrength"></div>
+                                    <div class="requirements-list">
+                                        <div class="requirement unmet" id="lengthReq">
+                                            <i class="bi bi-x-circle"></i>
+                                            <span>8 أحرف على الأقل</span>
+                                        </div>
+                                        <div class="requirement unmet" id="uppercaseReq">
+                                            <i class="bi bi-x-circle"></i>
+                                            <span>حرف كبير واحد على الأقل</span>
+                                        </div>
+                                        <div class="requirement unmet" id="lowercaseReq">
+                                            <i class="bi bi-x-circle"></i>
+                                            <span>حرف صغير واحد على الأقل</span>
+                                        </div>
+                                        <div class="requirement unmet" id="numberReq">
+                                            <i class="bi bi-x-circle"></i>
+                                            <span>رقم واحد على الأقل</span>
+                                        </div>
+                                        <div class="requirement unmet" id="specialReq">
+                                            <i class="bi bi-x-circle"></i>
+                                            <span>رمز خاص واحد على الأقل (!@#$%^&*)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">تأكيد كلمة المرور</label>
+                                    <div class="password-container">
+                                        <input type="password" class="form-control form-control-lg" id="confirmPassword" placeholder="أعد إدخال كلمة المرور" required>
+                                        <button type="button" class="password-toggle" id="toggleConfirmPassword">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="text-danger small mt-1" id="passwordMatchError"></div>
+                                </div>
+                                
+                                <div class="col-12 mb-4">
+                                    <label class="form-label fw-bold">صورة الهوية (اختيارية)</label>
+                                    <input type="file" class="form-control form-control-lg" id="idImage" accept="image/*">
+                                    <small class="text-muted">مطلوبة قبل أول عملية شراء</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Metal Selection -->
+                        <div class="step-content d-none" id="step2Content">
+                            <div class="step-title">
+                                <h3>اختيار المعدن والعيار</h3>
+                                <p class="text-light">حدد نوع المعدن والعيار المطلوب</p>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-12 mb-4">
+                                    <label class="form-label fw-bold">نوع المعدن</label>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="card metal-card h-100" data-metal="gold" onclick="selectMetal('gold', this)">
+                                                <div class="card-body text-center">
+                                                    <i class="bi bi-gem gold-icon mb-3" style="font-size: 3rem;"></i>
+                                                    <h5 class="fw-bold text-warning">ذهب</h5>
+                                                    <p class="text-light">الذهب الأصيل</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="card metal-card h-100" data-metal="silver" onclick="selectMetal('silver', this)">
+                                                <div class="card-body text-center">
+                                                    <i class="bi bi-gem silver-icon mb-3" style="font-size: 3rem;"></i>
+                                                    <h5 class="fw-bold text-light">فضة</h5>
+                                                    <p class="text-light">الفضة النقية</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12 mb-4">
+                                    <label class="form-label fw-bold">العيار</label>
+                                    <div id="caratOptions" class="row">
+                                        <!-- Carat options will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Jeweler Selection -->
+                        <div class="step-content d-none" id="step3Content">
+                            <div class="step-title">
+                                <h3>اختيار الصائغ</h3>
+                                <p class="text-light">اختر الصائغ المناسب لك من المعرض</p>
+                            </div>
+                            
+                            <div id="jewelersGallery" class="row">
+                                <!-- Jewelers will be populated by JavaScript based on selected metal -->
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Box Selection -->
+                        <div class="step-content d-none" id="step4Content">
+                            <div class="step-title">
+                                <h3>اختيار نوع الصندوق</h3>
+                                <p class="text-light">حدد نوع الصندوق الذي تريد التعامل به</p>
+                            </div>
+                            
+                            <div class="row">
+                                <!-- صندوق صيغتي -->
+                                <div class="col-md-6 col-lg-3 mb-4">
+                                    <div class="card box-card h-100" onclick="selectBox('saghyati', this)">
+                                        <div class="card-body">
+                                            <div class="text-center mb-3">
+                                                <i class="bi bi-person-badge gold-icon" style="font-size: 2.5rem;"></i>
+                                            </div>
+                                            <div class="box-details">
+                                                <h6>صندوق صيغتي</h6>
+                                                <p class="small">الشباب المقبل على الزواج</p>
+                                                
+                                                <div class="box-features">
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        <span>الحجم: 31 غم (أوقية واحدة)</span>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        <span>الشراء بالقيمة ابتداء من 5 دنانير</span>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        <span>تخزين مجاني</span>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        <span>السبريد: 5%</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- الصندوق الادخاري -->
+                                <div class="col-md-6 col-lg-3 mb-4">
+                                    <div class="card box-card h-100" onclick="selectBox('saving', this)">
+                                        <div class="card-body">
+                                            <div class="text-center mb-3">
+                                                <i class="bi bi-safe gold-icon" style="font-size: 2.5rem;"></i>
+                                            </div>
+                                            <div class="box-details">
+                                                <h6>الصندوق الادخاري</h6>
+                                                <p class="small">للمدخرات طويلة المدى</p>
+                                                
+                                                <div class="box-features">
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        <span>الحجم: 500 غم</span>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        <span>الشراء بالغرام</span>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        <span>السبريد حسب نقابة الصاغة الأردنيين</span>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        <span>خزائن آمنة</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- صندوق الهدايا -->
+                                <div class="col-md-6 col-lg-3 mb-4">
+                                    <div class="card box-card h-100" onclick="selectBox('gift', this)">
+                                        <div class="card-body">
+                                            <div class="text-center mb-3">
+                                                <i class="bi bi-gift gold-icon" style="font-size: 2.5rem;"></i>
+                                            </div>
+                                            <div class="box-details">
+                                                <h6>صندوق الهدايا</h6>
+                                                <p class="small">للهدايا والمناسبات الخاصة</p>
+                                                
+                                                <div class="box-features">
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        <span>الحجم: 250 غم</span>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        <span>الشراء بالقيمة</span>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        <span>السبريد: 5%</span>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        <span>مناسب للمناسبات والأعياد</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- صندوق المضاربة -->
+                                <div class="col-md-6 col-lg-3 mb-4">
+                                    <div class="card box-card box-coming-soon h-100" onclick="selectBox('trading', this)">
+                                        <div class="card-body">
+                                            <div class="text-center mb-3">
+                                                <i class="bi bi-graph-up-arrow gold-icon" style="font-size: 2.5rem;"></i>
+                                            </div>
+                                            <div class="box-details">
+                                                <h6>صندوق المضاربة</h6>
+                                                <p class="small">للمتداولين المحترفين</p>
+                                                
+                                                <div class="box-features">
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-clock-history"></i>
+                                                        <span>سيتم الإعلان عنه قريباً</span>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-clock-history"></i>
+                                                        <span>مخصص للمتداولين المحترفين</span>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <i class="bi bi-clock-history"></i>
+                                                        <span>سيتم تفعيله قريباً</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Navigation Buttons -->
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <button type="button" class="btn btn-outline-secondary btn-lg w-100" id="prevBtn" onclick="previousStep()" disabled>
+                                    <i class="bi bi-arrow-right me-2"></i>السابق
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" class="btn btn-primary btn-lg w-100" id="nextBtn" onclick="nextStep()">
+                                    التالي <i class="bi bi-arrow-left me-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success btn-lg w-100 d-none" id="submitBtn">
+                                    <i class="bi bi-check-circle me-2"></i>إكمال التسجيل
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Login Link -->
+                    <div class="text-center mt-4">
+                        <p class="text-light">هل لديك حساب بالفعل؟ 
+                            <a href="login.html" class="text-warning text-decoration-none">سجل الدخول هنا</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // حالة النظام
+        let currentStep = 1;
+        const totalSteps = 4;
+        let selectedData = {
+            metal: '',
+            carat: '',
+            jeweler: '',
+            boxType: ''
+        };
+
+        // بيانات الصاغة
+        const jewelersData = {
+            gold: [
+                {
+                    id: 'jeweler1',
+                    name: 'صياغة الياقوت',
+                    address: 'عمان - شارع الملك عبدالله الثاني',
+                    phone: '065123456',
+                    logo: 'https://via.placeholder.com/60x60/2D2D2D/D4AF37?text=ي',
+                    specialty: 'ذهب عيار 24، 21، 18'
+                },
+                {
+                    id: 'jeweler2',
+                    name: 'متجر الذهب الأصيل',
+                    address: 'عمان - جبل طارق',
+                    phone: '065789123',
+                    logo: 'https://via.placeholder.com/60x60/2D2D2D/D4AF37?text=أ',
+                    specialty: 'ذهب عيار 22، 21'
+                }
+            ],
+            silver: [
+                {
+                    id: 'jeweler3',
+                    name: 'صاغة الفضة الأولى',
+                    address: 'الزرقاء - شارع الأمير حسن',
+                    phone: '053123456',
+                    logo: 'https://via.placeholder.com/60x60/2D2D2D/C0C0C0?text=ف',
+                    specialty: 'فضة 925، 900'
+                }
+            ]
+        };
+
+        // خيارات العيارات
+        const caratOptions = {
+            gold: [
+                { value: '24k', label: '24 قيراط (999)', purity: '99.9%' },
+                { value: '22k', label: '22 قيراط (916)', purity: '91.6%' },
+                { value: '21k', label: '21 قيراط (875)', purity: '87.5%' },
+                { value: '18k', label: '18 قيراط (750)', purity: '75.0%' }
+            ],
+            silver: [
+                { value: '999', label: '999 عيار فضة', purity: '99.9%' },
+                { value: '925', label: '925 استرلينغ', purity: '92.5%' },
+                { value: '900', label: '900 عملة فضية', purity: '90.0%' }
+            ]
+        };
+
+        // إظهار/إخفاء التحميل
+        function showLoading(show) {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.style.display = show ? 'flex' : 'none';
+        }
+
+        // التحقق من قوة كلمة المرور
+        function validatePassword(password) {
+            const requirements = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password),
+                special: /[!@#$%^&*]/.test(password)
+            };
+            
+            return requirements;
+        }
+        
+        function updatePasswordStrength(password) {
+            const requirements = validatePassword(password);
+            const metCount = Object.values(requirements).filter(Boolean).length;
+            const strengthBar = document.getElementById('passwordStrength');
+            const totalRequirements = Object.keys(requirements).length;
+            
+            // تحديث قائمة المتطلبات
+            Object.keys(requirements).forEach(req => {
+                const element = document.getElementById(`${req}Req`);
+                if (requirements[req]) {
+                    element.classList.remove('unmet');
+                    element.classList.add('met');
+                    element.querySelector('i').className = 'bi bi-check-circle';
+                } else {
+                    element.classList.remove('met');
+                    element.classList.add('unmet');
+                    element.querySelector('i').className = 'bi bi-x-circle';
+                }
+            });
+            
+            // تحديث شريط القوة
+            strengthBar.className = 'password-strength';
+            if (metCount === 0) {
+                strengthBar.classList.add('password-weak');
+            } else if (metCount <= 3) {
+                strengthBar.classList.add('password-medium');
+            } else {
+                strengthBar.classList.add('password-strong');
+            }
+            
+            return metCount === totalRequirements;
+        }
+        
+        function checkPasswordMatch() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const matchError = document.getElementById('passwordMatchError');
+            
+            if (confirmPassword && password !== confirmPassword) {
+                matchError.textContent = 'كلمة المرور غير متطابقة';
+                return false;
+            } else {
+                matchError.textContent = '';
+                return true;
+            }
+        }
+
+        // إظهار/إخفاء كلمة المرور
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            const icon = this.querySelector('i');
+            icon.classList.toggle('bi-eye');
+            icon.classList.toggle('bi-eye-slash');
+        });
+        
+        document.getElementById('toggleConfirmPassword').addEventListener('click', function() {
+            const confirmInput = document.getElementById('confirmPassword');
+            const type = confirmInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            confirmInput.setAttribute('type', type);
+            
+            const icon = this.querySelector('i');
+            icon.classList.toggle('bi-eye');
+            icon.classList.toggle('bi-eye-slash');
+        });
+
+        // التحقق من كلمة المرور أثناء الكتابة
+        document.getElementById('password').addEventListener('input', function() {
+            updatePasswordStrength(this.value);
+            checkPasswordMatch();
+        });
+        
+        document.getElementById('confirmPassword').addEventListener('input', checkPasswordMatch);
+
+        // وظائف اختيار المعادن والعيارات
+        function selectMetal(metal, element) {
+            document.querySelectorAll('.metal-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            
+            selectedData.metal = metal;
+            updateCaratOptions(metal);
+            updateJewelersGallery(metal);
+        }
+
+        function updateCaratOptions(metal) {
+            const caratOptionsDiv = document.getElementById('caratOptions');
+            caratOptionsDiv.innerHTML = '';
+            
+            caratOptions[metal].forEach(option => {
+                const colDiv = document.createElement('div');
+                colDiv.className = 'col-md-6 col-lg-3 mb-3';
+                
+                colDiv.innerHTML = `
+                    <div class="card carat-card h-100" onclick="selectCarat('${option.value}', this)">
+                        <div class="card-body text-center">
+                            <h6 class="fw-bold">${option.label}</h6>
+                            <small class="text-light">نقاء ${option.purity}</small>
+                        </div>
+                    </div>
+                `;
+                
+                caratOptionsDiv.appendChild(colDiv);
+            });
+        }
+
+        function selectCarat(carat, element) {
+            document.querySelectorAll('.carat-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            
+            selectedData.carat = carat;
+        }
+
+        function updateJewelersGallery(metal) {
+            const jewelersGallery = document.getElementById('jewelersGallery');
+            jewelersGallery.innerHTML = '';
+            
+            jewelersData[metal].forEach(jeweler => {
+                const colDiv = document.createElement('div');
+                colDiv.className = 'col-md-6 col-lg-4 mb-3';
+                
+                colDiv.innerHTML = `
+                    <div class="card jeweler-card h-100" onclick="selectJeweler('${jeweler.id}', this)">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <img src="${jeweler.logo}" alt="${jeweler.name}" class="me-3">
+                                <div>
+                                    <h6 class="mb-1 fw-bold">${jeweler.name}</h6>
+                                    <small class="text-light">${jeweler.specialty}</small>
+                                </div>
+                            </div>
+                            <p class="mb-1"><i class="bi bi-geo-alt me-2"></i>${jeweler.address}</p>
+                            <p class="mb-0"><i class="bi bi-telephone me-2"></i>${jeweler.phone}</p>
+                        </div>
+                    </div>
+                `;
+                
+                jewelersGallery.appendChild(colDiv);
+            });
+        }
+
+        function selectJeweler(jewelerId, element) {
+            document.querySelectorAll('.jeweler-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            
+            selectedData.jeweler = jewelerId;
+        }
+
+        function selectBox(boxType, element) {
+            if (boxType === 'trading') {
+                alert('صندوق المضاربة سيتم تفعيله قريباً. يرجى اختيار صندوق آخر.');
+                return;
+            }
+            
+            document.querySelectorAll('.box-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            
+            selectedData.boxType = boxType;
+        }
+
+        // التنقل بين الخطوات
+        function nextStep() {
+            if (validateCurrentStep()) {
+                document.getElementById(`step${currentStep}Content`).classList.add('d-none');
+                currentStep++;
+                
+                document.getElementById(`step${currentStep}Content`).classList.remove('d-none');
+                
+                document.getElementById(`step${currentStep}`).classList.remove('active');
+                document.getElementById(`step${currentStep}`).classList.add('active');
+                document.getElementById(`step${currentStep - 1}`).classList.add('completed');
+                
+                updateNavigationButtons();
+            }
+        }
+
+        function previousStep() {
+            document.getElementById(`step${currentStep}Content`).classList.add('d-none');
+            currentStep--;
+            
+            document.getElementById(`step${currentStep}Content`).classList.remove('d-none');
+            
+            document.getElementById(`step${currentStep + 1}`).classList.remove('completed');
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            document.getElementById(`step${currentStep}`).classList.remove('completed');
+            
+            updateNavigationButtons();
+        }
+
+        function validateCurrentStep() {
+            switch(currentStep) {
+                case 1:
+                    const firstName = document.getElementById('firstName').value;
+                    const lastName = document.getElementById('lastName').value;
+                    const phone = document.getElementById('phoneNumber').value;
+                    const email = document.getElementById('emailAddress').value;
+                    const password = document.getElementById('password').value;
+                    const confirmPassword = document.getElementById('confirmPassword').value;
+                    
+                    if (!firstName || !lastName || !phone || !email || !password || !confirmPassword) {
+                        alert('يرجى ملء جميع الحقول المطلوبة');
+                        return false;
+                    }
+                    
+                    if (!updatePasswordStrength(password)) {
+                        alert('كلمة المرور غير قوية بما فيه الكفاية. يرجى اتباع متطلبات كلمة المرور.');
+                        return false;
+                    }
+                    
+                    if (!checkPasswordMatch()) {
+                        alert('كلمات المرور غير متطابقة');
+                        return false;
+                    }
+                    
+                    const phoneRegex = /^07[0-9]{8}$/;
+                    if (!phoneRegex.test(phone)) {
+                        alert('رقم الهاتف غير صحيح. يجب أن يبدأ بـ 07 ويتكون من 10 أرقام');
+                        return false;
+                    }
+                    
+                    return true;
+                    
+                case 2:
+                    if (!selectedData.metal || !selectedData.carat) {
+                        alert('يرجى اختيار نوع المعدن والعيار');
+                        return false;
+                    }
+                    return true;
+                    
+                case 3:
+                    if (!selectedData.jeweler) {
+                        alert('يرجى اختيار الصائغ');
+                        return false;
+                    }
+                    return true;
+                    
+                case 4:
+                    if (!selectedData.boxType) {
+                        alert('يرجى اختيار نوع الصندوق');
+                        return false;
+                    }
+                    return true;
+            }
+            return true;
+        }
+
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (currentStep === 1) {
+                prevBtn.disabled = true;
+            } else {
+                prevBtn.disabled = false;
+            }
+            
+            if (currentStep === totalSteps) {
+                nextBtn.classList.add('d-none');
+                submitBtn.classList.remove('d-none');
+            } else {
+                nextBtn.classList.remove('d-none');
+                submitBtn.classList.add('d-none');
+            }
+        }
+
+        // استخراج معرف الصائغ من السلسلة
+        function extractJewelerId(jewelerString) {
+            if (!jewelerString) return 1;
+            const match = jewelerString.match(/jeweler(\d+)/);
+            return match ? parseInt(match[1]) : 1;
+        }
+
+        // تحويل نوع الصندوق إلى معرف
+        function getBoxTypeId(boxType) {
+            const boxMap = {
+                'saghyati': 1,
+                'saving': 2,
+                'gift': 3,
+                'trading': 4
+            };
+            return boxMap[boxType] || 1;
+        }
+
+        // التحقق النهائي من البيانات قبل التسجيل
+        function validateFinalSubmission() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                alert('كلمات المرور غير متطابقة!');
+                return false;
+            }
+            
+            const requirements = validatePassword(password);
+            const isStrong = Object.values(requirements).every(req => req === true);
+            
+            if (!isStrong) {
+                alert('كلمة المرور غير قوية بما يكفي!');
+                return false;
+            }
+            
+            if (!selectedData.metal || !selectedData.carat || !selectedData.jeweler || !selectedData.boxType) {
+                alert('يرجى إكمال جميع خطوات التسجيل!');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // تسجيل العميل في قاعدة البيانات
+        document.getElementById('customerRegistrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!validateFinalSubmission()) {
+                return;
+            }
+            
+            showLoading(true);
+            
+            // محاكاة تسجيل ناجح
+            setTimeout(() => {
+                showLoading(false);
+                
+                alert(`تم تسجيل حسابك بنجاح! مرحباً ${document.getElementById('firstName').value}`);
+                
+                window.location.href = 'login.html';
+                
+            }, 1500);
+        });
+
+        // التهيئة
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCaratOptions('gold');
+            
+            console.log('✅ نظام التسجيل جاهز');
+        });
+    </script>
+</body>
+</html>
