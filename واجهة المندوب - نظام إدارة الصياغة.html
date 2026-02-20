@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واجهة المندوب - نظام إدارة الصياغة</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- QR Scanner -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', 'IBM Plex Sans Arabic', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1a1e2b 0%, #2a2f3f 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .logo i {
+            color: #C5A059;
+            font-size: 28px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 20px 0;
+            flex: 1;
+        }
+
+        .nav-item {
+            padding: 15px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .nav-item:hover {
+            background: rgba(197, 160, 89, 0.2);
+        }
+
+        .nav-item.active {
+            background: #C5A059;
+            color: #1a1e2b;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 18px;
+        }
+
+        .sidebar-footer {
+            padding: 20px 24px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .user-info i {
+            font-size: 40px;
+            color: #C5A059;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .toggle-live-btn {
+            background: rgba(197, 160, 89, 0.2);
+            border: 1px solid #C5A059;
+            color: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .toggle-live-btn:hover {
+            background: #C5A059;
+            color: #1a1e2b;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-right: 280px;
+            padding: 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            color: #1a1e2b;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #C5A059;
+            color: #1a1e2b;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 50%;
+        }
+
+        .date-time {
+            display: flex;
+            gap: 10px;
+            color: #666;
+        }
+
+        /* Live Monitoring Panel */
+        .live-monitoring-panel {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 2px solid #C5A059;
+            display: none;
+        }
+
+        .live-monitoring-panel.visible {
+            display: block;
+        }
+
+        .live-monitoring-panel h3 {
+            font-size: 22px;
+            color: #1a1e2b;
+            margin-bottom: 20px;
+            padding-right: 15px;
+            border-right: 4px solid #C5A059;
+        }
+
+        .monitoring-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .monitoring-card {
+            background: linear-gradient(135deg, #f7f3e9 0%, #f0e6d2 100%);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #C5A059;
+        }
+
+        .monitoring-card .gold-type {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1e2b;
+            margin-bottom: 15px;
+        }
+
+        .monitoring-card .price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #48bb78;
+            margin-bottom: 10px;
+        }
+
+        .monitoring-card .quantity {
+            font-size: 18px;
+            color: #C5A059;
+            font-weight: 600;
+        }
+
+        .monitoring-card .quantity span {
+            font-size: 14px;
+            color: #718096;
+            font-weight: 400;
+        }
+
+        /* Page Content */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        /* Agent Dashboard Styles */
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(197, 160, 89, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #C5A059;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .text-gold {
+            color: #C5A059 !important;
+        }
+
+        .border-gold {
+            border-color: #C5A059 !important;
+        }
+
+        .btn-gold {
+            background-color: #C5A059;
+            color: #1a1e2b;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-gold:hover {
+            background-color: #b3893d;
+            color: #fff;
+        }
+
+        .btn-outline-gold {
+            background: transparent;
+            border: 2px solid #C5A059;
+            color: #C5A059;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-outline-gold:hover {
+            background: #C5A059;
+            color: #1a1e2b;
+        }
+
+        .jewelers-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .jeweler-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .jeweler-item:hover {
+            background: rgba(197, 160, 89, 0.1);
+        }
+
+        .jeweler-item.selected {
+            background: rgba(197, 160, 89, 0.2);
+            border-right: 4px solid #C5A059;
+        }
+
+        .jeweler-item.urgent {
+            background: rgba(220, 53, 69, 0.1);
+        }
+
+        .jeweler-item.warning {
+            background: rgba(255, 193, 7, 0.1);
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.urgent {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        .status-badge.warning {
+            background: #ffc107;
+            color: #1a1e2b;
+        }
+
+        .status-badge.normal {
+            background: #28a745;
+            color: #fff;
+        }
+
+        /* Process Steps */
+        .process-steps {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            background: #e9ecef;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        .step.active .step-icon {
+            background: #C5A059;
+            color: #fff;
+        }
+
+        .step.completed .step-icon {
+            background: #28a745;
+            color: #fff;
+        }
+
+        .step-label {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .step.active .step-label {
+            color: #C5A059;
+            font-weight: 600;
+        }
+
+        .step-connector {
+            flex: 0 0 30px;
+            height: 2px;
+            background: #e9ecef;
+        }
+
+        /* Verification Log */
+        .verification-log {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+
+        .log-item.success {
+            border-right: 3px solid #28a745;
+        }
+
+        .log-item.error {
+            border-right: 3px solid #dc3545;
+        }
+
+        .log-item.info {
+            border-right: 3px solid #17a2b8;
+        }
+
+        .log-time {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .log-message {
+            font-weight: 500;
+        }
+
+        .log-details {
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        /* QR Reader */
+        .qr-reader {
+            width: 100%;
+            min-height: 300px;
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .qr-result {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .qr-error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .timeline-badge {
+            width: 30px;
+            height: 30px;
+            background: #C5A059;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        /* Loader */
+        .loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .loader-overlay.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #C5A059;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ========== أنماط الجرد الجديدة ========== */
+        :root {
+            --primary-color: #2C3E50;
+            --secondary-color: #3498DB;
+            --success-color: #27AE60;
+            --warning-color: #F39C12;
+            --danger-color: #E74C3C;
+            --gold-color: #D4AF37;
+            --silver-color: #C0C0C0;
+            --light-bg: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text-dark: #2C3E50;
+        }
+        
+        .inventory-steps {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .inventory-steps:before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            right: 10%;
+            height: 3px;
+            background: #E0E0E0;
+            z-index: 1;
+        }
+        
+        .inventory-step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+        
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #E0E0E0;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            border: 3px solid white;
+        }
+        
+        .inventory-step.active .step-icon {
+            background: var(--secondary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .inventory-step.completed .step-icon {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        /* شاشة الميزان المحسنة */
+        .scale-screen {
+            background: #1a1a1a;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .scale-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 49%, rgba(0, 255, 0, 0.1) 50%, transparent 51%);
+            background-size: 10px 10px;
+            animation: scan 2s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        
+        .scale-value {
+            font-size: 2.8rem;
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .scale-unit {
+            font-size: 1.2rem;
+            color: #888;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .scale-status {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            font-size: 0.8rem;
+            color: #888;
+            z-index: 1;
+        }
+        
+        /* خيارات الميزان */
+        .scale-options {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .scale-mode-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .scale-mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .scale-mode-btn:hover {
+            border-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .scale-mode-btn.active {
+            border-color: var(--secondary-color);
+            background: rgba(52, 152, 219, 0.1);
+        }
+        
+        .scale-mode-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        
+        /* معايرة الميزان */
+        .calibration-section {
+            background: linear-gradient(135deg, rgba(243, 156, 18, 0.1), rgba(243, 156, 18, 0.05));
+            border-right: 4px solid var(--warning-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .calibration-steps {
+            counter-reset: calibration-step;
+            margin: 15px 0;
+        }
+        
+        .calibration-step {
+            padding: 10px 10px 10px 40px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        .calibration-step::before {
+            counter-increment: calibration-step;
+            content: counter(calibration-step);
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 25px;
+            height: 25px;
+            background: var(--warning-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* خيار الإدخال اليدوي */
+        .manual-input-section {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(52, 152, 219, 0.05));
+            border-right: 4px solid var(--secondary-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .manual-input-section.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* خانة الوزن */
+        .weight-input-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .weight-input-card:hover {
+            border-color: var(--secondary-color);
+        }
+        
+        .weight-input-card.weighed {
+            border-color: var(--success-color);
+            background: rgba(39, 174, 96, 0.05);
+        }
+        
+        .weight-input-card.discrepancy {
+            border-color: var(--warning-color);
+            background: rgba(243, 156, 18, 0.05);
+        }
+        
+        .weight-input-card.error {
+            border-color: var(--danger-color);
+            background: rgba(231, 76, 60, 0.05);
+        }
+        
+        .carat-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .carat-badge.gold-24 { background: linear-gradient(135deg, #FFD700, #DAA520); color: #000; }
+        .carat-badge.gold-21 { background: linear-gradient(135deg, #D4AF37, #B8860B); color: #000; }
+        .carat-badge.gold-18 { background: linear-gradient(135deg, #B8860B, #8B6914); color: #fff; }
+        .carat-badge.silver-925 { background: linear-gradient(135deg, #C0C0C0, #A9A9A9); color: #000; }
+        .carat-badge.silver-999 { background: linear-gradient(135deg, #E8E8E8, #C0C0C0); color: #000; }
+        
+        /* نتيجة المقارنة */
+        .comparison-result {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            display: none;
+        }
+        
+        .result-match {
+            background: rgba(39, 174, 96, 0.1);
+            border-right: 4px solid var(--success-color);
+        }
+        
+        .result-discrepancy {
+            background: rgba(243, 156, 18, 0.1);
+            border-right: 4px solid var(--warning-color);
+        }
+        
+        .result-error {
+            background: rgba(231, 76, 60, 0.1);
+            border-right: 4px solid var(--danger-color);
+        }
+        
+        .result-item {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* زر الوزن */
+        .btn-weigh {
+            background: linear-gradient(135deg, var(--secondary-color), #2980B9);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-weigh:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-weigh:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* رسالة سرية */
+        .secret-message {
+            background: linear-gradient(135deg, #2C3E50, #34495E);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .blink {
+            animation: blink 1.5s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* تنبيهات مهمة */
+        .important-alert {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(231, 76, 60, 0.05));
+            border-right: 4px solid var(--danger-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        /* نتائج البحث */
+        .result-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .monitoring-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .process-steps {
+                flex-wrap: wrap;
+            }
+            
+            .step {
+                flex: 0 0 calc(33.333% - 20px);
+                margin: 10px;
+            }
+            
+            .step-connector {
+                display: none;
+            }
+            
+            .inventory-steps {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .inventory-steps:before {
+                display: none;
+            }
+            
+            .inventory-step {
+                display: flex;
+                align-items: center;
+                text-align: right;
+            }
+            
+            .inventory-step .step-icon {
+                margin: 0 15px 0 0;
+                flex-shrink: 0;
+            }
+            
+            .scale-mode-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                right: -280px;
+                transition: 0.3s;
+            }
+            
+            .sidebar.active {
+                right: 0;
+            }
+            
+            .main-content {
+                margin-right: 0;
+            }
+            
+            .sidebar-toggle {
+                display: block;
+            }
+            
+            .monitoring-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .step {
+                flex: 0 0 calc(50% - 20px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loader-overlay" id="loaderOverlay">
+        <div class="loader"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-gem"></i>
+                    <span class="logo-text">نظام المندوبين</span>
+                </div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item active" data-page="gold-receipt">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    <span>استلام من الصائغ</span>
+                </li>
+                <li class="nav-item" data-page="gold-delivery">
+                    <i class="fas fa-truck"></i>
+                    <span>تسليم للصائغ</span>
+                </li>
+                <li class="nav-item" data-page="vault-inventory">
+                    <i class="fas fa-warehouse"></i>
+                    <span>جرد الخزائن</span>
+                </li>
+                <li class="nav-item" data-page="search">
+                    <i class="fas fa-search"></i>
+                    <span>بحث وتتبع</span>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="user-details">
+                        <span class="user-name" id="agentName">جاري التحميل...</span>
+                        <span class="user-role">مندوب</span>
+                    </div>
+                </div>
+                <button class="toggle-live-btn" id="toggleLiveMonitor">
+                    <i class="fas fa-eye"></i>
+                    <span>إظهار المراقبة الحية</span>
+                </button>
+                <button class="toggle-live-btn mt-2" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>تحديث</span>
+                </button>
+                <button class="toggle-live-btn mt-2" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>تسجيل الخروج</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Page Header -->
+            <header class="page-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="pageTitle">استلام من الصائغ</h1>
+                </div>
+                <div class="header-right">
+                    <div class="notification-bell" id="notificationBell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationCount">0</span>
+                    </div>
+                    <div class="date-time">
+                        <span id="currentDate"></span>
+                        <span id="currentTime"></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Live Monitoring Panel -->
+            <div class="live-monitoring-panel" id="liveMonitorSection">
+                <h3>المراقبة الحية للعمليات</h3>
+                <div class="monitoring-grid" id="liveMonitoringData">
+                    <div class="monitoring-card">
+                        <div class="gold-type">ذهب 24</div>
+                        <div class="price" id="gold24Price">0.00 ج.م</div>
+                        <div class="quantity"><span id="gold24Quantity">0</span> <span>غم</span></div>
+                    </div>
+                    <div class="monitoring-card">
+                        <div class="gold-type">ذهب 22</div>
+                        <div class="price" id="gold22Price">0.00 ج.م</div>
+                        <div class="quantity"><span id="gold22Quantity">0</span> <span>غم</span></div>
+                    </div>
+                    <div class="monitoring-card">
+                        <div class="gold-type">ذهب 21</div>
+                        <div class="price" id="gold21Price">0.00 ج.م</div>
+                        <div class="quantity"><span id="gold21Quantity">0</span> <span>غم</span></div>
+                    </div>
+                    <div class="monitoring-card">
+                        <div class="gold-type">ذهب 18</div>
+                        <div class="price" id="gold18Price">0.00 ج.م</div>
+                        <div class="quantity"><span id="gold18Quantity">0</span> <span>غم</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Container -->
+            <div class="content-container" id="pageContent">
+                <!-- Content will be dynamically loaded by JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- مودال تأكيد إرسال التقرير (للجرد) -->
+    <div class="modal fade" id="confirmReportModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="bi bi-shield-check me-2"></i>تأكيد إرسال تقرير الجرد</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle me-2"></i>معلومات التقرير</h6>
+                        <p class="mb-0 small">سيتم إرسال تقرير الجرد الآمن إلى الإدمن فقط.</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">ملاحظات المندوب (اختياري)</label>
+                        <textarea class="form-control" id="inventoryNotes" rows="3" 
+                                  placeholder="أي ملاحظات حول عملية الجرد..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">مشاكل واجهتها (اختياري)</label>
+                        <select class="form-select" id="problemsEncountered">
+                            <option value="">لا توجد مشاكل</option>
+                            <option value="scale_issue">مشكلة في الميزان الإلكتروني</option>
+                            <option value="manual_used">تم استخدام الميزان اليدوي</option>
+                            <option value="calibration_issue">مشكلة في المعايرة</option>
+                            <option value="other">مشكلة أخرى</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="confirmInventoryComplete">
+                        <label class="form-check-label" for="confirmInventoryComplete">
+                            أؤكد أنني وزنت جميع العيارات المطلوبة بعد المعايرة
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-success" id="confirmSendReportBtn">
+                        <i class="bi bi-send me-2"></i>إرسال للإدمن
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال تقرير التحقيق -->
+    <div class="modal fade" id="disputeModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        تقرير التحقيق - نزاع على العملية
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- المحتوى سيتم تعبئته بالجافاسكريبت -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Database Script -->
+    <script src="agent-database.js"></script>
+    
+    <!-- Backend Script -->
+    <script src="agent-backend.js"></script>
+    
+    <!-- Main Application Script -->
+    <script src="agent-dashboard.js"></script>
+    
+    <!-- Page Initialization Script -->
+    <script>
+        // تحديث التاريخ والوقت
+        function updateDateTime() {
+            const now = new Date();
+            const dateElement = document.getElementById('currentDate');
+            const timeElement = document.getElementById('currentTime');
+            
+            if (dateElement) {
+                dateElement.textContent = now.toLocaleDateString('ar-JO');
+            }
+            if (timeElement) {
+                timeElement.textContent = now.toLocaleTimeString('ar-JO');
+            }
+        }
+        
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // تبديل الصفحات (التبويبات)
+        const navItems = document.querySelectorAll('.nav-item');
+        const pageTitle = document.getElementById('pageTitle');
+        
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const pageId = this.dataset.page;
+                
+                navItems.forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+                
+                if (pageTitle) {
+                    pageTitle.textContent = this.querySelector('span').textContent;
+                }
+                
+                // Update app state if agentApp exists
+                if (window.agentApp) {
+                    window.agentApp.state.currentPage = pageId;
+                    window.agentApp.loadPageContent();
+                }
+            });
+        });
+
+        // قائمة جانبية للجوال
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        if (menuToggle && sidebar) {
+            menuToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+            });
+        }
+
+        // زر تشغيل/إيقاف المراقبة الحية
+        const toggleBtn = document.getElementById('toggleLiveMonitor');
+        const liveSection = document.getElementById('liveMonitorSection');
+        const btnIcon = toggleBtn.querySelector('i');
+        const btnText = toggleBtn.querySelector('span');
+
+        toggleBtn.addEventListener('click', function() {
+            liveSection.classList.toggle('visible');
+            
+            if (liveSection.classList.contains('visible')) {
+                btnIcon.className = 'fas fa-eye-slash';
+                btnText.textContent = 'إخفاء المراقبة الحية';
+            } else {
+                btnIcon.className = 'fas fa-eye';
+                btnText.textContent = 'إظهار المراقبة الحية';
+            }
+        });
+
+        // تحديث بيانات المراقبة الحية
+        function updateLiveMonitoring() {
+            if (window.agentApp && window.agentApp.state && window.agentApp.state.agentInventory) {
+                const inv = window.agentApp.state.agentInventory;
+                document.getElementById('gold24Quantity').textContent = inv.gold_24_balance?.toFixed(3) || '0';
+                document.getElementById('gold22Quantity').textContent = inv.gold_22_balance?.toFixed(3) || '0';
+                document.getElementById('gold21Quantity').textContent = inv.gold_21_balance?.toFixed(3) || '0';
+                document.getElementById('gold18Quantity').textContent = inv.gold_18_balance?.toFixed(3) || '0';
+                
+                // تحديث الأسعار (يمكن جلبها من قاعدة البيانات)
+                document.getElementById('gold24Price').textContent = '312.60 ج.م';
+                document.getElementById('gold22Price').textContent = '267.80 ج.م';
+                document.getElementById('gold21Price').textContent = '245.50 ج.م';
+                document.getElementById('gold18Price').textContent = '198.30 ج.م';
+            }
+        }
+
+        // تحديث كل 5 ثواني
+        setInterval(updateLiveMonitoring, 5000);
+
+        // إغلاق القائمة الجانبية عند النقر خارجها
+        document.addEventListener('click', function(event) {
+            if (window.innerWidth <= 768) {
+                const sidebar = document.getElementById('sidebar');
+                const menuToggle = document.getElementById('menuToggle');
+                
+                if (sidebar && sidebar.classList.contains('active') && 
+                    !sidebar.contains(event.target) && 
+                    !menuToggle.contains(event.target)) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+
+        // معالجة أخطاء الشبكة
+        window.addEventListener('online', function() {
+            if (window.agentApp) {
+                window.agentApp.showNotification('تم استعادة الاتصال بالإنترنت', 'success');
+                window.agentApp.loadAgentData();
+            }
+        });
+
+        window.addEventListener('offline', function() {
+            if (window.agentApp) {
+                window.agentApp.showNotification('انقطع الاتصال بالإنترنت', 'error');
+            }
+        });
+
+        // منع النقر المزدوج من تحديد النص
+        document.addEventListener('mousedown', function(event) {
+            if (event.detail > 1) {
+                event.preventDefault();
+            }
+        }, false);
+    </script>
+</body>
+</html>
